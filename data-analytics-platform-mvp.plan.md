@@ -2,10 +2,10 @@
 
 ## Tech Stack
 
-- **Frontend**: Vite + React + TypeScript + TailwindCSS
+- **Frontend**: Next.js (App Router) + React + TypeScript + TailwindCSS
 - **Backend Platform**: Convex (real-time subscriptions, user management, dashboards)
 - **Event Processing**: Encore.go (high-performance event ingestion and processing)
-- **Auth**: Clerk with Organizations
+- **Auth**: WorkOS + AuthKit (with Organizations)
 - **Analytics DB**: ClickHouse Cloud
 - **Charts**: Recharts (React-native charting library)
 - **UI Components**: shadcn/ui (Radix UI primitives)
@@ -16,23 +16,24 @@
 ## Project Structure
 
 ```
-/data-analytics-app/
-├── frontend/              # Vite + React dashboard
-├── convex/               # Convex backend (user management, dashboards, real-time)
-├── encore-events/        # Encore.go event processing service
-│   ├── svc/
-│   │   ├── events/      # Event ingestion service
-│   │   ├── processing/  # Event processing & ClickHouse sync
-│   │   ├── analytics/   # Analytics calculations
-│   │   └── ai-insights/ # AI-powered insights and anomaly detection
-│   └── migrations/      # ClickHouse migrations
-├── sdks/
-│   └── web/             # JavaScript/TypeScript SDK (MVP only)
-├── docs-site/           # Documentation website (not part of MVP)
-│   ├── src/            # Docs content and pages
-│   ├── public/         # Static assets
-│   └── README.md       # Setup instructions
-└── package.json         # Monorepo workspace configuration
+/axonomi-app/
+├── apps/
+│   ├── web/                 # Next.js app (App Router)
+│   │   ├── app/             # Routes, layouts, pages
+│   │   ├── components/      # App-level components
+│   │   ├── hooks/           # React hooks
+│   │   ├── lib/             # Utilities and helpers
+│   │   └── next.config.mjs
+│   ├── landing-page/        # Marketing site
+│   └── docs/                # Documentation site
+├── packages/
+│   ├── ui/                  # Shared UI library (shadcn/ui-based)
+│   └── typescript-config/   # Shared TypeScript configs (base, nextjs, react-library)
+├── package.json             # Workspace config (pnpm + turborepo)
+├── pnpm-workspace.yaml
+├── turbo.json
+├── pnpm-lock.yaml
+└── README.md
 ```
 
 ## Implementation Phases
@@ -44,20 +45,20 @@
 **1. Project Setup**
 
 - Initialize monorepo structure with root `package.json` for workspace management
-- Create `frontend/` with Vite + React + TypeScript + TailwindCSS
+- Create Next.js app (`apps/web/`) with React + TypeScript + TailwindCSS
 - Set up Convex backend in `convex/` directory for platform management
 - Set up Encore.go project in `encore-events/` for event processing
 - Create placeholder `docs-site/` folder for future documentation website
-- Configure Clerk Organizations authentication in Convex and Encore
+- Configure WorkOS Organizations authentication with AuthKit in Next.js, Convex, and Encore
 - Set up ClickHouse Cloud connection in Encore services
 
 **2. Convex Schema** (`convex/schema.ts`)
 
-- `organizations` table: clerkOrgId, name, settings, createdAt, updatedAt
+- `organizations` table: workosOrgId, name, settings, createdAt, updatedAt
 - `teams` table: organizationId, name, description, permissions, createdAt
 - `teamMembers` table: teamId, userId, role (Owner, Admin, Member), joinedAt
 - `projects` table: organizationId, teamId, name, apiKey, settings, createdAt
-- `users` table: clerkUserId, email, organizationId, globalRole
+- `users` table: workosUserId, email, organizationId, globalRole
 - `dashboards` table: projectId, teamId, name, config, isPublic, createdAt
 - `apiKeys` table: projectId, teamId, key (hashed), permissions, revokedAt
 - `eventMetadata` table: eventId, projectId, eventName, timestamp (for real-time queries)
@@ -73,7 +74,7 @@
 
 **3. Authentication System**
 
-- Clerk Organizations configuration in `frontend/` and `convex/`
+- WorkOS Organizations with AuthKit configured in `apps/web/` and `convex/`
 - Organization-based auth middleware in Convex for protected routes
 - Team-based access control with granular permissions
 - API key generation and validation with team context
@@ -87,7 +88,7 @@
 - API key management with team-level permissions
 - Organization settings and billing pages
 
-**5. Basic Dashboard UI** (`frontend/src/`)
+**5. Basic Dashboard UI** (`apps/web/`)
 
 - Layout with organization switcher and team selector
 - Responsive sidebar navigation (collapsible on mobile) with team-based menu items
@@ -327,7 +328,6 @@
 **25. AI Co-Pilot Insights Engine**
 
 - **AI-Powered Insights Card on Dashboard**
-
   - Shows 3-5 automated insights refreshed daily
   - Plain English explanations with suggested actions
   - Examples:
@@ -337,7 +337,6 @@
   - Insights cached and pre-generated for fast loading
 
 - **"Ask AI" Contextual Assistant**
-
   - AI button on every chart, metric, and dashboard widget
   - Contextual explanations: "Why did this change?" "What should I do?"
   - Interactive Q&A about data trends and patterns
@@ -348,7 +347,6 @@
   - Real-time AI responses using OpenAI GPT-4 or Claude API
 
 - **AI-Powered Anomaly Detection**
-
   - Automatically detect unusual patterns in real-time
   - AI explains possible root causes and correlations
   - Proactive alerts when anomalies detected
@@ -358,7 +356,6 @@
   - Suggested investigation steps and actions
 
 - **Weekly AI Digest Emails**
-
   - Top insights from the week in plain language
   - Personalized by user role and team access
   - Includes: key changes, trends, anomalies, and recommended actions
@@ -379,7 +376,6 @@
 ### Core Design Principles
 
 1. **Mobile-First Responsive Design**
-
    - Design for mobile (320px+) first, then scale up
    - Breakpoints: sm (640px), md (768px), lg (1024px), xl (1280px), 2xl (1536px)
    - Touch-friendly interactions (44px minimum touch targets)
@@ -387,7 +383,6 @@
    - Stacked layouts on small screens
 
 2. **Dark Mode + Light Mode**
-
    - Dark mode as primary experience (common for analytics tools)
    - Light mode fully supported
    - System preference detection on first load
@@ -395,7 +390,6 @@
    - Theme toggle accessible from all pages
 
 3. **Accessibility**
-
    - WCAG 2.1 AA compliance
    - Keyboard navigation support
    - Screen reader optimized
@@ -418,27 +412,21 @@ Using OKLCH color space for perceptual uniformity and better dark mode support:
 
 ```css
 /* Light Mode */
---primary: oklch(0.6053 0.2163 257.1603)        /* Purple/Blue primary */
---secondary: oklch(0.8177 0.1556 168.1979)      /* Teal secondary */
---destructive: oklch(0.6368 0.2078 25.3259)     /* Red for errors */
---muted: oklch(0.9671 0.0029 264.5420)          /* Light gray */
---accent: oklch(0.9671 0.0029 264.5420)         /* Accent color */
-
-/* Dark Mode */
---background: oklch(0.1294 0.0273 261.6711)     /* Dark background */
---foreground: oklch(0.9843 0.0017 247.8393)     /* Light text */
---muted: oklch(0.2784 0.0296 256.8480)          /* Dark gray */
-
-/* Chart Colors */
---chart-1: oklch(0.6053 0.2163 257.1603)        /* Purple */
---chart-2: oklch(0.8177 0.1556 168.1979)        /* Teal */
---chart-3: oklch(0.7076 0.1788 351.4486)        /* Pink */
---chart-4: oklch(0.7509 0.1790 58.3985)         /* Yellow */
---chart-5: oklch(0.5876 0.2217 303.0692)        /* Magenta */
-
-/* Sidebar */
---sidebar: oklch(0.9683 0.0014 286.3748)        /* Light sidebar */
---sidebar (dark): oklch(0.2077 0.0145 264.1874) /* Dark sidebar */
+--primary: oklch(0.6053 0.2163 257.1603) /* Purple/Blue primary */
+  --secondary: oklch(0.8177 0.1556 168.1979) /* Teal secondary */
+  --destructive: oklch(0.6368 0.2078 25.3259) /* Red for errors */
+  --muted: oklch(0.9671 0.0029 264.542) /* Light gray */
+  --accent: oklch(0.9671 0.0029 264.542) /* Accent color */ /* Dark Mode */
+  --background: oklch(0.1294 0.0273 261.6711) /* Dark background */
+  --foreground: oklch(0.9843 0.0017 247.8393) /* Light text */
+  --muted: oklch(0.2784 0.0296 256.848) /* Dark gray */ /* Chart Colors */
+  --chart-1: oklch(0.6053 0.2163 257.1603) /* Purple */
+  --chart-2: oklch(0.8177 0.1556 168.1979) /* Teal */
+  --chart-3: oklch(0.7076 0.1788 351.4486) /* Pink */
+  --chart-4: oklch(0.7509 0.179 58.3985) /* Yellow */
+  --chart-5: oklch(0.5876 0.2217 303.0692) /* Magenta */ /* Sidebar */
+  --sidebar: oklch(0.9683 0.0014 286.3748) /* Light sidebar */ --sidebar
+  (dark): oklch(0.2077 0.0145 264.1874) /* Dark sidebar */;
 ```
 
 ### Typography
@@ -725,7 +713,7 @@ interface TeamPermissions {
 
 ### Data Access Control Strategy
 
-1. **Organization Level**: Users belong to organizations via Clerk
+1. **Organization Level**: Users belong to organizations via WorkOS
 2. **Team Level**: Teams are created within organizations with specific permissions
 3. **Project Level**: Projects are assigned to teams with access control
 4. **Data Level**: All analytics queries filtered by team permissions and data access scope
@@ -751,16 +739,16 @@ interface TeamPermissions {
 
 **Frontend:**
 
-- `frontend/src/pages/` - Route components with team context
-- `frontend/src/components/` - Reusable UI components
-- `frontend/src/hooks/` - Custom React hooks (useTeam, useOrganization, useAnalytics)
+- `apps/web/app/` - App Router routes, layouts, and pages with team context
+- `apps/web/components/` - Reusable UI components
+- `apps/web/hooks/` - Custom React hooks (useTeam, useOrganization, useAnalytics)
 
 ## Dependencies
 
 **Frontend:**
 
-- vite, react, react-dom, react-router-dom
-- @clerk/clerk-react (with organizations)
+- next, react, react-dom
+- @workos-inc/authkit-nextjs (with organizations)
 - convex (client)
 - tailwindcss v4, tailwindcss-animate, postcss, autoprefixer
 - shadcn/ui (Radix UI primitives)
@@ -782,14 +770,14 @@ interface TeamPermissions {
 **Backend (Convex):**
 
 - convex
-- @clerk/clerk-sdk-node (with organizations)
+- @workos-inc/node (WorkOS Node SDK)
 
 **Backend (Encore.go):**
 
 - encore.dev/storage/sqldb (ClickHouse)
 - encore.dev/pubsub (event processing)
 - encore.dev/cache (query caching)
-- github.com/clerk/clerk-sdk-go (authentication)
+- github.com/workos/workos-go (authentication)
 - github.com/ClickHouse/clickhouse-go/v2
 - OpenAI Go SDK or Anthropic Claude Go SDK (AI insights - Phase 3 MVP)
 
@@ -801,17 +789,18 @@ interface TeamPermissions {
 
 ```
 # Frontend (.env)
-VITE_CONVEX_URL=
-VITE_CLERK_PUBLISHABLE_KEY=
-VITE_ENCORE_API_URL=
+NEXT_PUBLIC_CONVEX_URL=
+NEXT_PUBLIC_WORKOS_CLIENT_ID=
+NEXT_PUBLIC_ENCORE_API_URL=
 
 # Convex (.env.local)
-CLERK_SECRET_KEY=
+WORKOS_API_KEY=
+WORKOS_CLIENT_ID=
 ENCORE_API_URL=
 ENCORE_API_KEY=
 
 # Encore (.env)
-CLERK_SECRET_KEY=
+WORKOS_API_KEY=
 CLICKHOUSE_HOST=
 CLICKHOUSE_USER=
 CLICKHOUSE_PASSWORD=
@@ -841,7 +830,7 @@ ANTHROPIC_API_KEY=        # Alternative AI provider (Phase 3 - MVP)
 
 **Functionality:**
 
-- Complete authentication and authorization flow with Clerk Organizations
+- Complete authentication and authorization flow with WorkOS + AuthKit Organizations
 - Team-based data access control working across all features
 - All three phases (Foundation, Analytics, Advanced Features) fully functional with multi-tenant architecture
 - Seamless integration between Convex and Encore services
@@ -873,12 +862,12 @@ ANTHROPIC_API_KEY=        # Alternative AI provider (Phase 3 - MVP)
 
 ## Updated To-dos
 
-- [ ] Initialize monorepo with root package.json, frontend (Vite+React), convex, encore-events, sdks, docs-site directories
+- [ ] Initialize monorepo with root package.json, Next.js app, convex, encore-events, sdks, docs-site directories
 - [ ] Set up frontend with TailwindCSS, shadcn/ui, dark mode, responsive breakpoints, and design tokens
-- [ ] Set up Convex backend with organization/team schema, configure Clerk Organizations authentication
+- [ ] Set up Convex backend with organization/team schema, configure WorkOS Organizations with AuthKit
 - [ ] Set up Encore.go project for event processing with services structure
 - [ ] Create ClickHouse migrations in Encore for events table with organization/team partitioning and indexes
-- [ ] Implement Clerk Organizations auth in frontend, Convex, and Encore with team-based access control
+- [ ] Implement WorkOS + AuthKit Organizations auth in frontend, Convex, and Encore with team-based access control
 - [ ] Build organization/team CRUD operations, member management, project assignment in Convex and frontend UI
 - [ ] Create frontend layout with organization switcher, team selector, and team-based navigation
 - [ ] Build user-friendly UI components (MetricCard with trends, InsightCard, HelpTooltip, TrendIndicator, ComparisonBadge)
