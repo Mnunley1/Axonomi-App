@@ -1,0 +1,23 @@
+{
+  "name": "@workspace/convex",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "biome check .",
+    "lint:fix": "biome check --write ."
+  },
+  "dependencies": {
+    "convex": "^1.17.1"
+  },
+  "devDependencies": {
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "^5.9.2"
+  },
+  "exports": {
+    "./_generated/api": "./_generated/api.js",
+    "./_generated/dataModel": "./_generated/dataModel.d.ts",
+    "./_generated/server": "./_generated/server.js"
+  }
+}
+
