@@ -48,6 +48,13 @@ export const api = {
         getById: createPlaceholder("queries.apiKeys.getById"),
         validate: createPlaceholder("queries.apiKeys.validate"),
       },
+      eventMetadata: {
+        getByProject: createPlaceholder("queries.eventMetadata.getByProject"),
+        getByTeam: createPlaceholder("queries.eventMetadata.getByTeam"),
+        getRecent: createPlaceholder("queries.eventMetadata.getRecent"),
+        getEventCounts: createPlaceholder("queries.eventMetadata.getEventCounts"),
+        getByEventName: createPlaceholder("queries.eventMetadata.getByEventName"),
+      },
   },
   mutations: {
     organizations: {
@@ -79,10 +86,16 @@ export const api = {
           revoke: createPlaceholder("mutations.apiKeys.revoke"),
           remove: createPlaceholder("mutations.apiKeys.remove"),
         },
+        eventMetadata: {
+          create: createPlaceholder("mutations.eventMetadata.create"),
+          createBatch: createPlaceholder("mutations.eventMetadata.createBatch"),
+        },
   },
   actions: {
     encore: {
       queryAnalytics: createPlaceholder("actions.encore.queryAnalytics"),
+      queryFunnel: createPlaceholder("actions.encore.queryFunnel"),
+      getEventCounts: createPlaceholder("actions.encore.getEventCounts"),
     },
   },
 }

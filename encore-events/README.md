@@ -76,8 +76,8 @@ CLICKHOUSE_DATABASE=analytics
 # Convex Webhook (for real-time updates)
 CONVEX_WEBHOOK_URL=https://your-convex-deployment.convex.cloud
 
-# Clerk (for API key validation)
-CLERK_SECRET_KEY=your-clerk-secret-key
+# Convex (for API key validation)
+CONVEX_URL=https://your-convex-deployment.convex.cloud
 ```
 
 ## Development
@@ -112,21 +112,27 @@ encore deploy
 
 ### Events Service
 
-- `POST /events/ingest` - Ingest events from SDKs
-  - Requires API key in header
+- `POST /events/track` - Ingest a single event from SDKs
+  - Request body: `TrackRequest` with `api_key`, `event_name`, `properties`, etc.
+  - Validates API key via Convex
   - Validates organization, project, and team permissions
-  - Returns immediate acknowledgment
+  - Returns immediate acknowledgment with `event_id`
+
+- `POST /events/batch` - Ingest multiple events in a batch
+  - Request body: Array of `TrackRequest` objects
+  - All events must use the same API key
+  - Returns success/error status
 
 ### Analytics Service
 
-- `POST /analytics/query` - Execute analytics queries
-  - Requires team context
-  - Respects team-based access control
-  - Returns query results
+- `POST /analytics/query` - Execute custom analytics queries
+  - Request body: `QueryRequest` with `query` (SQL), `params`, `team_id`, `project_id`
+  - Automatically adds team-based filtering
+  - Returns query results as JSON
 
-- `POST /analytics/funnel` - Calculate funnel metrics
-  - Requires team context
-  - Returns funnel conversion rates and drop-offs
+- `POST /analytics/funnel` - Calculate funnel conversion metrics
+  - Request body: `FunnelRequest` with `steps`, `date_range`, `team_id`, `project_id`
+  - Returns funnel step results with conversion rates and drop-offs
 
 ## Performance
 

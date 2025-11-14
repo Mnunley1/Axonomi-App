@@ -1,7 +1,22 @@
-import { MetricCard } from "@/components/metric-card"
+"use client"
+
+import { RealtimeMetrics } from "@/components/realtime-metrics"
 import { InsightsBanner } from "@/components/insights-banner"
+import { useCurrentOrganization } from "@/hooks/use-organization"
+import { useConvexQuerySafe } from "@/hooks/use-convex-query"
+import { api } from "@workspace/convex/_generated/api"
 
 export default function DashboardPage() {
+  const { convexOrg } = useCurrentOrganization()
+  
+  // Get first team for now (in production, use team selector)
+  const teams = useConvexQuerySafe(
+    api.queries.teams.getByOrganization,
+    convexOrg?._id ? { organizationId: convexOrg._id } : "skip"
+  )
+  
+  const teamId = teams && teams.length > 0 ? teams[0]._id : null
+
   return (
     <div className="space-y-6">
       <div>
@@ -11,52 +26,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Total Events"
-          value={1200000}
-          trend={{
-            value: 15,
-            period: "last week",
-            direction: "up",
-          }}
-          description="All tracked events"
-          helpText="Total number of events tracked across all your projects in the selected time period."
-        />
-        <MetricCard
-          title="Active Users"
-          value={5234}
-          trend={{
-            value: 8,
-            period: "yesterday",
-            direction: "up",
-          }}
-          description="Users who performed actions"
-          helpText="Number of unique users who triggered at least one event in the selected time period."
-        />
-        <MetricCard
-          title="Events per Second"
-          value={23}
-          trend={{
-            value: 5,
-            period: "last hour",
-            direction: "up",
-          }}
-          description="Current event rate"
-          helpText="Average number of events being tracked per second right now."
-        />
-        <MetricCard
-          title="Conversion Rate"
-          value="2.4%"
-          trend={{
-            value: 0.3,
-            period: "last week",
-            direction: "up",
-          }}
-          description="Overall conversion"
-          helpText="Percentage of users who completed a conversion event (e.g., signup, purchase)."
-        />
-      </div>
+      <RealtimeMetrics teamId={teamId} />
 
       <InsightsBanner />
     </div>
